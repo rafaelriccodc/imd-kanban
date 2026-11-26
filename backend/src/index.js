@@ -27,6 +27,12 @@ app.get('*', (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 IMD Kanban WebApp rodando em http://localhost:${PORT}`);
-});
+// Inicialização se rodando diretamente (local ou container)
+if (require.main === module || !process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`🚀 IMD Kanban WebApp rodando em http://localhost:${PORT}`);
+  });
+}
+
+// Export para Vercel Serverless
+module.exports = app;
