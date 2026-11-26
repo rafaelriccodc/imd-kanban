@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: ./backend
+    container_name: imd-backend
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - imd-net
+
+  frontend:
+    build: ./frontend
+    container_name: imd-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - imd-net
+
+networks:
+  imd-net:
+    driver: bridge

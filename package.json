@@ -1,0 +1,14 @@
+{
+  "name": "imd-kanban-board-perfil5",
+  "version": "1.0.0",
+  "description": "IMD UFRN Perfil 05 - Kanban Web Fullstack",
+  "main": "backend/src/index.js",
+  "scripts": {
+    "start": "node backend/src/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "uuid": "^9.0.0"
+  }
+}
