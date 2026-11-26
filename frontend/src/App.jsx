@@ -16,7 +16,7 @@ export default function App() {
       setTasks(data);
       setError(null);
     } catch (err) {
-      setError('Não foi possível conectar à API. Verifique se o backend está rodando.');
+      setError('Não foi possível conectar à API.');
     } finally {
       setLoading(false);
     }
@@ -50,13 +50,12 @@ export default function App() {
 
   return (
     <div style={styles.app}>
-      {/* Header */}
       <header style={styles.header}>
         <div style={styles.headerLeft}>
           <div style={styles.logo}>⚡</div>
           <div>
-            <h1 style={styles.appTitle}>IMD Kanban Board</h1>
-            <p style={styles.appSubtitle}>Projetos ACER · AEI · PRICE</p>
+            <h1 style={styles.appTitle}>TaskFlow</h1>
+            <p style={styles.appSubtitle}>Modern Agile Kanban & Workflow Management</p>
           </div>
         </div>
 
@@ -77,7 +76,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* Conteúdo */}
       {loading ? (
         <div style={styles.center}>
           <div style={styles.spinner} />
@@ -94,14 +92,12 @@ export default function App() {
         <Board tasks={tasks} onMove={handleMove} onDelete={handleDelete} />
       )}
 
-      {/* Modal */}
       {showModal && (
         <AddTaskModal onAdd={handleAddTask} onClose={() => setShowModal(false)} />
       )}
 
-      {/* Footer */}
       <footer style={styles.footer}>
-        Stack: React · Node.js · Express · Docker · REST API &nbsp;|&nbsp; IMD/UFRN 2026
+        Stack: React 18 · Node.js · Express · Docker · REST API
       </footer>
     </div>
   );

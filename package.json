@@ -1,7 +1,7 @@
 {
-  "name": "imd-kanban-board-perfil5",
+  "name": "taskflow-app",
   "version": "1.0.0",
-  "description": "IMD UFRN Perfil 05 - Kanban Web Fullstack",
+  "description": "Modern Fullstack Kanban & Workflow Management Platform",
   "main": "backend/src/index.js",
   "scripts": {
     "start": "node backend/src/index.js"

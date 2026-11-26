@@ -1,7 +1,7 @@
 {
-  "name": "perfil5-frontend",
+  "name": "taskflow-frontend",
   "version": "1.0.0",
-  "description": "Kanban Board IMD - React Frontend",
+  "description": "TaskFlow - React Frontend",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

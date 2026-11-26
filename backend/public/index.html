@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IMD Kanban Board — Perfil 05 (Dev Jr Web)</title>
+  <title>TaskFlow — Agile Kanban & Workflow Management</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -210,43 +210,43 @@
     const DEFAULT_TASKS = [
       {
         id: "task-1",
-        title: "Configurar ambiente Docker",
-        description: "Criar Dockerfiles e docker-compose para o projeto.",
+        title: "Arquitetura e Setup Docker",
+        description: "Estruturar docker-compose multi-serviços com rede bridge isolada.",
         status: "done",
         priority: "high"
       },
       {
         id: "task-2",
-        title: "Criar API REST com Express",
-        description: "Implementar endpoints CRUD para as tarefas.",
+        title: "Desenvolvimento da API REST",
+        description: "Implementar rotas Express com tratamento semântico de verbos HTTP.",
         status: "done",
         priority: "high"
       },
       {
         id: "task-3",
-        title: "Desenvolver interface React",
-        description: "Criar componentes do Kanban Board com React 18.",
+        title: "Interface Reativa com React 18",
+        description: "Construir componentes visuais modulares com layout Kanban responsivo.",
         status: "in_progress",
         priority: "high"
       },
       {
         id: "task-4",
-        title: "Integrar front com back via REST",
-        description: "Conectar o frontend à API usando fetch/async-await.",
+        title: "Integração Assíncrona de Dados",
+        description: "Consumir endpoints via Fetch API com suporte a operações assíncronas.",
         status: "in_progress",
         priority: "medium"
       },
       {
         id: "task-5",
-        title: "Escrever testes unitários",
-        description: "Cobrir os principais fluxos com validações de QA.",
+        title: "Garantia de Qualidade e Testes",
+        description: "Executar testes de integração e validações de cenários de borda.",
         status: "todo",
         priority: "medium"
       },
       {
         id: "task-6",
-        title: "Deploy em Nuvem (Vercel / Render)",
-        description: "Publicar aplicação com alta disponibilidade.",
+        title: "Esteira de Deploy em Produção",
+        description: "Configurar entrega contínua com alta disponibilidade e SSL.",
         status: "todo",
         priority: "low"
       }
@@ -267,7 +267,7 @@
     function App() {
       const [tasks, setTasks] = useState(() => {
         try {
-          const saved = localStorage.getItem('imd_kanban_tasks');
+          const saved = localStorage.getItem('taskflow_tasks');
           if (saved) {
             const parsed = JSON.parse(saved);
             if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -287,7 +287,7 @@
 
       useEffect(() => {
         try {
-          localStorage.setItem('imd_kanban_tasks', JSON.stringify(tasks));
+          localStorage.setItem('taskflow_tasks', JSON.stringify(tasks));
         } catch (e) {}
       }, [tasks]);
 
@@ -382,13 +382,13 @@
                 </div>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <h1 style={{ fontSize: '20px', fontWeight: '800', letterSpacing: '-0.4px' }}>IMD Kanban Web</h1>
+                    <h1 style={{ fontSize: '20px', fontWeight: '800', letterSpacing: '-0.4px' }}>TaskFlow</h1>
                     <span style={{ fontSize: '11px', background: 'rgba(99, 102, 241, 0.15)', color: '#818cf8', border: '1px solid rgba(99, 102, 241, 0.3)', padding: '2px 8px', borderRadius: '999px', fontWeight: '700' }}>
-                      PERFIL 05
+                      PRO
                     </span>
                   </div>
                   <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    Processo Seletivo IMD/UFRN · ACER / AEI / PRICE · Stack Fullstack Jr
+                    Modern Agile Kanban & Workflow Management Platform
                   </p>
                 </div>
               </div>
@@ -589,7 +589,7 @@
           )}
 
           <footer style={{ borderTop: '1px solid var(--border-color)', background: 'var(--bg-surface)', padding: '16px 24px', textAlign: 'center', fontSize: '12px', color: 'var(--text-dim)' }}>
-            Tecnologias: <strong>React 18</strong> · <strong>Node.js</strong> · <strong>Express REST API</strong> · <strong>Docker</strong> | IMD / UFRN — Edital 001/2026
+            Stack: <strong>React 18</strong> · <strong>Node.js</strong> · <strong>Express REST API</strong> · <strong>Docker</strong>
           </footer>
         </div>
       );

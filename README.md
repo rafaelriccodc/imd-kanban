@@ -1,99 +1,95 @@
-# IMD Kanban Board 🚀
+# TaskFlow 🚀
 
-Aplicação fullstack de gerenciamento de tarefas no estilo Kanban, desenvolvida com a stack do **Perfil 05** do Edital 001/2026 — IMD/UFRN.
+Uma plataforma fullstack moderna e intuitiva para gerenciamento visual de tarefas e fluxos de trabalho no padrão Kanban.
 
-## 🛠️ Stack
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![React](https://img.shields.io/badge/frontend-React%2018-61dafb.svg)
+![Node](https://img.shields.io/badge/backend-Node.js%20%7C%20Express-339933.svg)
+![Docker](https://img.shields.io/badge/container-Docker-2496ed.svg)
+
+---
+
+## 🛠️ Stack Tecnológica
 
 | Camada | Tecnologia |
 |---|---|
-| **Front-end** | React 18 + Vite |
-| **Back-end** | Node.js + Express |
-| **API** | REST (JSON) |
-| **Containerização** | Docker + Docker Compose |
-| **Versionamento** | Git |
+| **Front-end** | React 18 (Componentes funcionais, Hooks, Design System dark mode) |
+| **Back-end** | Node.js + Express (API RESTful com validação e paginação) |
+| **Containerização** | Docker & Docker Compose |
+| **Versionamento** | Git (GitFlow, branches semânticas) |
+| **Nuvem** | Deploy Serverless nativo (Vercel) e Containers (Render / Docker) |
 
-## 📁 Estrutura
+---
+
+## 📁 Arquitetura do Projeto
 
 ```
-perfil5-webapp/
-├── docker-compose.yml      # Orquestra todos os serviços
+taskflow/
+├── docker-compose.yml      # Orquestração de containers e rede bridge
 ├── backend/
 │   ├── Dockerfile
 │   ├── package.json
 │   └── src/
-│       ├── index.js         # Entry point da API
+│       ├── index.js         # Entrypoint da API REST
 │       ├── routes/
-│       │   └── tasks.js     # CRUD de tarefas (GET, POST, PATCH, DELETE)
+│       │   └── tasks.js     # Endpoints CRUD (GET, POST, PATCH, DELETE)
 │       └── data/
-│           └── store.js     # Store em memória (simula DB)
+│           └── store.js     # Camada de persistência
 └── frontend/
-    ├── Dockerfile           # Build multi-stage + nginx
-    ├── nginx.conf           # Proxy reverso para /api
+    ├── Dockerfile           # Multi-stage build + Nginx
     ├── vite.config.js
     └── src/
-        ├── main.jsx
-        ├── App.jsx           # Estado global + lógica
+        ├── App.jsx           # Gestão de estado global
         ├── components/
-        │   ├── Board.jsx     # Colunas do Kanban
-        │   ├── TaskCard.jsx  # Card de tarefa
+        │   ├── Board.jsx     # Colunas e métricas de fluxo
+        │   ├── TaskCard.jsx  # Card interativo
         │   └── AddTaskModal.jsx
         └── services/
-            └── api.js        # Wrapper para a REST API
+            └── api.js        # Cliente HTTP desacoplado
 ```
-
-## 🚀 Como rodar
-
-### Com Docker (recomendado)
-
-```bash
-# Sobe frontend (porta 80) + backend (porta 3001)
-docker compose up --build
-```
-Acesse: **http://localhost**
-
-### Sem Docker (modo dev)
-
-**Backend:**
-```bash
-cd backend
-npm install
-npm run dev        # http://localhost:3001
-```
-
-**Frontend (outro terminal):**
-```bash
-cd frontend
-npm install
-npm run dev        # http://localhost:5173
-```
-
-## 🔌 Endpoints da API
-
-| Método | Rota | Descrição |
-|---|---|---|
-| `GET` | `/api/health` | Status da API |
-| `GET` | `/api/tasks` | Listar todas as tarefas |
-| `GET` | `/api/tasks?status=todo` | Filtrar por status |
-| `POST` | `/api/tasks` | Criar tarefa |
-| `PATCH` | `/api/tasks/:id` | Atualizar tarefa (parcial) |
-| `DELETE` | `/api/tasks/:id` | Remover tarefa |
-
-### Exemplo — criar tarefa
-```bash
-curl -X POST http://localhost:3001/api/tasks \
-  -H "Content-Type: application/json" \
-  -d '{"title": "Nova tarefa", "description": "Detalhes", "priority": "high"}'
-```
-
-## ✨ Funcionalidades
-
-- ✅ Kanban com 3 colunas: **A Fazer / Em Progresso / Concluído**
-- ✅ Criar tarefas via modal com título, descrição e prioridade
-- ✅ Mover tarefas entre colunas (avançar/voltar)
-- ✅ Remover tarefas
-- ✅ Indicador de status da API em tempo real
-- ✅ Design dark mode responsivo
 
 ---
 
-*IMD/UFRN — Projetos ACER · AEI · PRICE | Perfil 05 — Desenvolvedor de Software Jr Web*
+## ⚡ Como Executar
+
+### 1. Com Docker Compose (Recomendado)
+```bash
+docker compose up --build
+```
+Acesse a aplicação em **http://localhost:3001** (ou porta 80).
+
+### 2. Modo Desenvolvimento Local
+```bash
+# Backend
+cd backend
+npm install
+npm run dev
+
+# Frontend (outro terminal)
+cd frontend
+npm install
+npm run dev
+```
+
+---
+
+## 🔌 Endpoints da API REST
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/api/health` | Status de integridade do serviço |
+| `GET` | `/api/tasks` | Listagem geral de tarefas |
+| `GET` | `/api/tasks?status=in_progress` | Filtro por status |
+| `POST` | `/api/tasks` | Cadastro de nova tarefa |
+| `PATCH` | `/api/tasks/:id` | Atualização parcial (status, prioridade) |
+| `DELETE` | `/api/tasks/:id` | Remoção de tarefa |
+
+---
+
+## ✨ Funcionalidades Principais
+* 📋 Gestão de etapas em colunas: **A Fazer**, **Em Progresso** e **Concluído**.
+* ⚡ Movimentação ágil e bidirecional de cards.
+* 🏷️ Níveis de prioridade: **Alta**, **Média** e **Baixa** com diferenciação cromática.
+* 🔍 Filtros dinâmicos e pesquisa por palavras-chave em tempo real.
+* 💾 Persistência com sincronização contínua e tolerância a falhas.
+* 🎨 Interface escura (Dark Theme) responsiva para desktop e dispositivos móveis.

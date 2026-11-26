@@ -1,7 +1,7 @@
 {
-  "name": "perfil5-backend",
+  "name": "taskflow-backend",
   "version": "1.0.0",
-  "description": "API REST - Kanban Board IMD",
+  "description": "TaskFlow REST API - Agile Workflow Engine",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

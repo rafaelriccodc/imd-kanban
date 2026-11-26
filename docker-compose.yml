@@ -1,7 +1,7 @@
 services:
   backend:
     build: ./backend
-    container_name: imd-backend
+    container_name: taskflow-backend
     ports:
       - "3001:3001"
     environment:
@@ -9,19 +9,19 @@ services:
       - NODE_ENV=production
     restart: unless-stopped
     networks:
-      - imd-net
+      - taskflow-net
 
   frontend:
     build: ./frontend
-    container_name: imd-frontend
+    container_name: taskflow-frontend
     ports:
       - "80:80"
     depends_on:
       - backend
     restart: unless-stopped
     networks:
-      - imd-net
+      - taskflow-net
 
 networks:
-  imd-net:
+  taskflow-net:
     driver: bridge

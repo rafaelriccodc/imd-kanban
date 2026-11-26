@@ -30,7 +30,7 @@ app.get('*', (req, res) => {
 // Inicialização se rodando diretamente (local ou container)
 if (require.main === module || !process.env.VERCEL) {
   app.listen(PORT, () => {
-    console.log(`🚀 IMD Kanban WebApp rodando em http://localhost:${PORT}`);
+    console.log(`🚀 TaskFlow rodando em http://localhost:${PORT}`);
   });
 }
 
