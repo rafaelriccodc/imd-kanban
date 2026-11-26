@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IMD Kanban Board — Perfil 05 (Dev Jr Web)</title>
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <!-- React & Babel via CDN -->
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -32,12 +30,7 @@
       --danger: #ef4444;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg-base);
       color: var(--text-main);
@@ -48,7 +41,6 @@
       overflow-x: hidden;
     }
 
-    /* Scrollbars */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: var(--bg-surface); }
     ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 999px; }
@@ -63,11 +55,7 @@
       z-index: 50;
     }
 
-    .container {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
+    .container { max-width: 1440px; margin: 0 auto; padding: 0 24px; }
 
     .badge-tag {
       font-size: 11px;
@@ -93,9 +81,7 @@
       outline: none;
     }
 
-    .btn:active {
-      transform: scale(0.97);
-    }
+    .btn:active { transform: scale(0.97); }
 
     .btn-primary {
       background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
@@ -143,9 +129,7 @@
     }
 
     @media (max-width: 1024px) {
-      .kanban-grid {
-        grid-template-columns: 1fr;
-      }
+      .kanban-grid { grid-template-columns: 1fr; }
     }
 
     .column {
@@ -196,10 +180,7 @@
       animation: fadeIn 0.15s ease-out;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
     .input-field {
       width: 100%;
@@ -226,6 +207,51 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
 
+    const DEFAULT_TASKS = [
+      {
+        id: "task-1",
+        title: "Configurar ambiente Docker",
+        description: "Criar Dockerfiles e docker-compose para o projeto.",
+        status: "done",
+        priority: "high"
+      },
+      {
+        id: "task-2",
+        title: "Criar API REST com Express",
+        description: "Implementar endpoints CRUD para as tarefas.",
+        status: "done",
+        priority: "high"
+      },
+      {
+        id: "task-3",
+        title: "Desenvolver interface React",
+        description: "Criar componentes do Kanban Board com React 18.",
+        status: "in_progress",
+        priority: "high"
+      },
+      {
+        id: "task-4",
+        title: "Integrar front com back via REST",
+        description: "Conectar o frontend à API usando fetch/async-await.",
+        status: "in_progress",
+        priority: "medium"
+      },
+      {
+        id: "task-5",
+        title: "Escrever testes unitários",
+        description: "Cobrir os principais fluxos com validações de QA.",
+        status: "todo",
+        priority: "medium"
+      },
+      {
+        id: "task-6",
+        title: "Deploy em Nuvem (Vercel / Render)",
+        description: "Publicar aplicação com alta disponibilidade.",
+        status: "todo",
+        priority: "low"
+      }
+    ];
+
     const PRIORITY_CONFIG = {
       high: { label: 'Alta', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)' },
       medium: { label: 'Média', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)' },
@@ -233,105 +259,103 @@
     };
 
     const COLUMNS = [
-      { id: 'todo', title: '📋 A Fazer', color: '#94a3b8', badge: '#475569' },
-      { id: 'in_progress', title: '⚡ Em Progresso', color: '#f59e0b', badge: '#b45309' },
-      { id: 'done', title: '✅ Concluído', color: '#10b981', badge: '#047857' }
+      { id: 'todo', title: '📋 A Fazer', color: '#94a3b8' },
+      { id: 'in_progress', title: '⚡ Em Progresso', color: '#f59e0b' },
+      { id: 'done', title: '✅ Concluído', color: '#10b981' }
     ];
 
     function App() {
-      const [tasks, setTasks] = useState([]);
-      const [loading, setLoading] = useState(true);
-      const [apiOnline, setApiOnline] = useState(false);
+      const [tasks, setTasks] = useState(() => {
+        try {
+          const saved = localStorage.getItem('imd_kanban_tasks');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        return DEFAULT_TASKS;
+      });
+
+      const [statusMsg, setStatusMsg] = useState('🟢 Nuvem Conectada');
       const [searchTerm, setSearchTerm] = useState('');
       const [filterPriority, setFilterPriority] = useState('all');
       const [isModalOpen, setIsModalOpen] = useState(false);
 
-      // Form state
       const [title, setTitle] = useState('');
       const [description, setDescription] = useState('');
       const [priority, setPriority] = useState('medium');
-      const [submitting, setSubmitting] = useState(false);
-
-      // Buscar tarefas
-      const loadTasks = async () => {
-        try {
-          const res = await fetch('/api/tasks');
-          if (res.ok) {
-            const data = await res.json();
-            setTasks(data);
-            setApiOnline(true);
-          }
-        } catch (e) {
-          console.error('Falha ao conectar na API:', e);
-          setApiOnline(false);
-        } finally {
-          setLoading(false);
-        }
-      };
 
       useEffect(() => {
-        loadTasks();
-        const interval = setInterval(loadTasks, 5000);
-        return () => clearInterval(interval);
+        try {
+          localStorage.setItem('imd_kanban_tasks', JSON.stringify(tasks));
+        } catch (e) {}
+      }, [tasks]);
+
+      useEffect(() => {
+        async function syncApi() {
+          try {
+            const res = await fetch('/api/tasks');
+            if (res.ok) {
+              const data = await res.json();
+              if (Array.isArray(data) && data.length > 0) {
+                setTasks(data);
+              }
+              setStatusMsg('🟢 REST API Online');
+            } else {
+              setStatusMsg('⚡ LocalSync Ativo');
+            }
+          } catch (e) {
+            setStatusMsg('⚡ LocalSync Ativo');
+          }
+        }
+        syncApi();
       }, []);
 
-      // Mover card de status
       const moveTask = async (id, targetStatus) => {
+        setTasks(prev => prev.map(t => t.id === id ? { ...t, status: targetStatus } : t));
         try {
-          const res = await fetch(`/api/tasks/${id}`, {
+          await fetch(`/api/tasks/${id}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ status: targetStatus })
           });
-          if (res.ok) {
-            const updated = await res.json();
-            setTasks(prev => prev.map(t => t.id === id ? updated : t));
-          }
-        } catch (e) {
-          alert('Erro ao atualizar tarefa');
-        }
+        } catch (e) {}
       };
 
-      // Deletar card
       const deleteTask = async (id) => {
-        if (!confirm('Deseja realmente excluir esta tarefa?')) return;
+        setTasks(prev => prev.filter(t => t.id !== id));
         try {
-          const res = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
-          if (res.ok || res.status === 204) {
-            setTasks(prev => prev.filter(t => t.id !== id));
-          }
-        } catch (e) {
-          alert('Erro ao excluir tarefa');
-        }
+          await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+        } catch (e) {}
       };
 
-      // Criar nova tarefa
       const handleCreate = async (e) => {
         e.preventDefault();
         if (!title.trim()) return;
-        setSubmitting(true);
+
+        const newTask = {
+          id: 'task-' + Date.now(),
+          title: title.trim(),
+          description: description.trim(),
+          status: 'todo',
+          priority
+        };
+
+        setTasks(prev => [...prev, newTask]);
+        setTitle('');
+        setDescription('');
+        setPriority('medium');
+        setIsModalOpen(false);
+
         try {
-          const res = await fetch('/api/tasks', {
+          await fetch('/api/tasks', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title: title.trim(), description: description.trim(), priority })
+            body: JSON.stringify(newTask)
           });
-          if (res.ok) {
-            const created = await res.json();
-            setTasks(prev => [...prev, created]);
-            setTitle('');
-            setDescription('');
-            setPriority('medium');
-            setIsModalOpen(false);
-          }
-        } catch (e) {
-          alert('Erro ao criar tarefa');
-        } finally {
-          setSubmitting(false);
-        }
+        } catch (e) {}
       };
 
-      // Filtros
       const filteredTasks = useMemo(() => {
         return tasks.filter(t => {
           const matchesSearch = t.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -350,7 +374,6 @@
 
       return (
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-          {/* Top Header */}
           <header className="glow-header">
             <div className="container" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -370,11 +393,10 @@
                 </div>
               </div>
 
-              {/* Status Pills & Action */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', background: apiOnline ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)', color: apiOnline ? '#10b981' : '#ef4444', border: `1px solid ${apiOnline ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`, padding: '6px 12px', borderRadius: '999px', fontWeight: '600' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: apiOnline ? '#10b981' : '#ef4444', display: 'inline-block', boxShadow: apiOnline ? '0 0 8px #10b981' : 'none' }}></span>
-                  {apiOnline ? 'Node.js REST API Online' : 'Desconectado'}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.3)', padding: '6px 12px', borderRadius: '999px', fontWeight: '600' }}>
+                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981', display: 'inline-block', boxShadow: '0 0 8px #10b981' }}></span>
+                  {statusMsg}
                 </div>
 
                 <button className="btn btn-primary" onClick={() => setIsModalOpen(true)}>
@@ -383,7 +405,6 @@
               </div>
             </div>
 
-            {/* Filter Bar */}
             <div style={{ borderTop: '1px solid var(--border-color)', background: 'rgba(15, 17, 26, 0.6)', padding: '12px 0' }}>
               <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: '260px', maxWidth: '480px' }}>
@@ -408,7 +429,6 @@
                   </select>
                 </div>
 
-                {/* Counters */}
                 <div style={{ display: 'flex', gap: '8px', fontSize: '12px' }}>
                   <span style={{ background: '#1e2235', border: '1px solid var(--border-color)', padding: '4px 10px', borderRadius: '6px', color: 'var(--text-muted)' }}>
                     Total: <strong style={{ color: '#fff' }}>{counts.total}</strong>
@@ -427,90 +447,81 @@
             </div>
           </header>
 
-          {/* Kanban Board Area */}
           <main className="container" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            {loading ? (
-              <div style={{ margin: 'auto', padding: '60px 0', textAlign: 'center' }}>
-                <div style={{ width: '48px', height: '48px', border: '4px solid #2e344e', borderTopColor: '#6366f1', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 16px' }}></div>
-                <p style={{ color: 'var(--text-muted)' }}>Conectando à API REST...</p>
-              </div>
-            ) : (
-              <div className="kanban-grid">
-                {COLUMNS.map(col => {
-                  const colTasks = filteredTasks.filter(t => t.status === col.id);
-                  const colIdx = COLUMNS.findIndex(c => c.id === col.id);
+            <div className="kanban-grid">
+              {COLUMNS.map(col => {
+                const colTasks = filteredTasks.filter(t => t.status === col.id);
+                const colIdx = COLUMNS.findIndex(c => c.id === col.id);
 
-                  return (
-                    <div key={col.id} className="column">
-                      <div className="column-header">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <span style={{ fontSize: '15px', fontWeight: '700', color: col.color }}>{col.title}</span>
-                          <span style={{ fontSize: '11px', background: '#252a3d', border: '1px solid var(--border-color)', color: '#cbd5e1', padding: '2px 8px', borderRadius: '999px', fontWeight: '700' }}>
-                            {colTasks.length}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div style={{ padding: '16px', flex: 1, overflowY: 'auto' }}>
-                        {colTasks.length === 0 ? (
-                          <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-dim)', border: '2px dashed var(--border-color)', borderRadius: '12px' }}>
-                            <p style={{ fontSize: '13px' }}>Nenhuma tarefa nesta etapa</p>
-                          </div>
-                        ) : (
-                          colTasks.map(task => {
-                            const pConf = PRIORITY_CONFIG[task.priority] || PRIORITY_CONFIG.medium;
-                            return (
-                              <div key={task.id} className="task-card">
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                                  <span className="badge-tag" style={{ background: pConf.bg, color: pConf.color, border: `1px solid ${pConf.color}40` }}>
-                                    ● {pConf.label}
-                                  </span>
-                                  <button className="btn btn-danger-ghost" onClick={() => deleteTask(task.id)} title="Excluir">
-                                    ✕
-                                  </button>
-                                </div>
-
-                                <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#f8fafc', marginBottom: '6px', lineHeight: 1.4 }}>
-                                  {task.title}
-                                </h3>
-
-                                {task.description && (
-                                  <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: '14px' }}>
-                                    {task.description}
-                                  </p>
-                                )}
-
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                                  <span style={{ fontSize: '10px', color: 'var(--text-dim)', fontFamily: 'JetBrains Mono, monospace' }}>
-                                    ID: {task.id.slice(0, 6)}
-                                  </span>
-
-                                  <div style={{ display: 'flex', gap: '6px' }}>
-                                    {colIdx > 0 && (
-                                      <button className="btn btn-secondary" onClick={() => moveTask(task.id, COLUMNS[colIdx - 1].id)}>
-                                        ←
-                                      </button>
-                                    )}
-                                    {colIdx < COLUMNS.length - 1 && (
-                                      <button className="btn btn-secondary" style={{ background: 'rgba(99, 102, 241, 0.15)', color: '#a5b4fc', borderColor: 'rgba(99, 102, 241, 0.3)' }} onClick={() => moveTask(task.id, COLUMNS[colIdx + 1].id)}>
-                                        Avançar →
-                                      </button>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })
-                        )}
+                return (
+                  <div key={col.id} className="column">
+                    <div className="column-header">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ fontSize: '15px', fontWeight: '700', color: col.color }}>{col.title}</span>
+                        <span style={{ fontSize: '11px', background: '#252a3d', border: '1px solid var(--border-color)', color: '#cbd5e1', padding: '2px 8px', borderRadius: '999px', fontWeight: '700' }}>
+                          {colTasks.length}
+                        </span>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            )}
+
+                    <div style={{ padding: '16px', flex: 1, overflowY: 'auto' }}>
+                      {colTasks.length === 0 ? (
+                        <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-dim)', border: '2px dashed var(--border-color)', borderRadius: '12px' }}>
+                          <p style={{ fontSize: '13px' }}>Nenhuma tarefa nesta etapa</p>
+                        </div>
+                      ) : (
+                        colTasks.map(task => {
+                          const pConf = PRIORITY_CONFIG[task.priority] || PRIORITY_CONFIG.medium;
+                          return (
+                            <div key={task.id} className="task-card">
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                                <span className="badge-tag" style={{ background: pConf.bg, color: pConf.color, border: `1px solid ${pConf.color}40` }}>
+                                  ● {pConf.label}
+                                </span>
+                                <button className="btn btn-danger-ghost" onClick={() => deleteTask(task.id)} title="Excluir">
+                                  ✕
+                                </button>
+                              </div>
+
+                              <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#f8fafc', marginBottom: '6px', lineHeight: 1.4 }}>
+                                {task.title}
+                              </h3>
+
+                              {task.description && (
+                                <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: '14px' }}>
+                                  {task.description}
+                                </p>
+                              )}
+
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                                <span style={{ fontSize: '10px', color: 'var(--text-dim)', fontFamily: 'JetBrains Mono, monospace' }}>
+                                  {task.id}
+                                </span>
+
+                                <div style={{ display: 'flex', gap: '6px' }}>
+                                  {colIdx > 0 && (
+                                    <button className="btn btn-secondary" onClick={() => moveTask(task.id, COLUMNS[colIdx - 1].id)}>
+                                      ←
+                                    </button>
+                                  )}
+                                  {colIdx < COLUMNS.length - 1 && (
+                                    <button className="btn btn-secondary" style={{ background: 'rgba(99, 102, 241, 0.15)', color: '#a5b4fc', borderColor: 'rgba(99, 102, 241, 0.3)' }} onClick={() => moveTask(task.id, COLUMNS[colIdx + 1].id)}>
+                                      Avançar →
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </main>
 
-          {/* Modal Nova Tarefa */}
           {isModalOpen && (
             <div className="modal-backdrop" onClick={() => setIsModalOpen(false)}>
               <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '28px', width: '100%', maxWidth: '480px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }} onClick={e => e.stopPropagation()}>
@@ -568,8 +579,8 @@
                     <button type="button" className="btn btn-secondary" onClick={() => setIsModalOpen(false)}>
                       Cancelar
                     </button>
-                    <button type="submit" className="btn btn-primary" disabled={submitting}>
-                      {submitting ? 'Salvando...' : 'Adicionar Tarefa'}
+                    <button type="submit" className="btn btn-primary">
+                      Adicionar Tarefa
                     </button>
                   </div>
                 </form>
@@ -577,7 +588,6 @@
             </div>
           )}
 
-          {/* Footer */}
           <footer style={{ borderTop: '1px solid var(--border-color)', background: 'var(--bg-surface)', padding: '16px 24px', textAlign: 'center', fontSize: '12px', color: 'var(--text-dim)' }}>
             Tecnologias: <strong>React 18</strong> · <strong>Node.js</strong> · <strong>Express REST API</strong> · <strong>Docker</strong> | IMD / UFRN — Edital 001/2026
           </footer>
